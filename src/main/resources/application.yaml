@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: chatserver
+  datasource:
+    url: jdbc:postgresql://localhost:5433/chat
+    username: chat
+    password: chat
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  data:
+    redis:
+      host: localhost
+      port: 6379
