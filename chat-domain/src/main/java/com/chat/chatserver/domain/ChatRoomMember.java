@@ -11,7 +11,7 @@ public record ChatRoomMember (
 ){
 
     public ChatRoomMember {
-        if (lastReadSeq == null || lastReadSeq < 0) {
+        if (lastReadSeq == null || lastReadSeq < 0L) {
             throw new IllegalArgumentException("읽은 위치는 0 이상이어야 합니다");
         }
     }
