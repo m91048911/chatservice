@@ -1,43 +1,44 @@
+import io.spring.gradle.dependencymanagement.dsl.DependencyManagementExtension
+import org.springframework.boot.gradle.plugin.SpringBootPlugin
+
 plugins {
-	java
-	id("org.springframework.boot") version "4.2.0"
-	id("io.spring.dependency-management") version "1.1.7"
+    id("org.springframework.boot") version "4.2.0" apply false
+    id("io.spring.dependency-management") version "1.1.7" apply false
 }
 
-group = "com.chat"
-version = "0.0.1-SNAPSHOT"
-
-java {
-	toolchain {
-		languageVersion = JavaLanguageVersion.of(21)
-	}
+allprojects {
+    group = "com.chat"
+    version = "0.0.1-SNAPSHOT"
+    repositories { mavenCentral() }
 }
 
-repositories {
-	mavenCentral()
-}
+subprojects {
+    apply(plugin = "java")
+    apply(plugin = "io.spring.dependency-management")
 
-val mockitoAgent = configurations.create("mockitoAgent")
+    configure<JavaPluginExtension> {
+        toolchain { languageVersion = JavaLanguageVersion.of(21) }
+    }
 
-dependencies {
-	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-	implementation("org.springframework.boot:spring-boot-starter-data-redis")
-	implementation("org.springframework.boot:spring-boot-starter-webmvc")
-	implementation("org.springframework.boot:spring-boot-starter-websocket")
-	compileOnly("org.projectlombok:lombok")
-	runtimeOnly("org.postgresql:postgresql")
-	annotationProcessor("org.projectlombok:lombok")
-	testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
-	testImplementation("org.springframework.boot:spring-boot-starter-data-redis-test")
-	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
-	testImplementation("org.springframework.boot:spring-boot-starter-websocket-test")
-	testCompileOnly("org.projectlombok:lombok")
-	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-	testAnnotationProcessor("org.projectlombok:lombok")
-    mockitoAgent("org.mockito:mockito-core") { isTransitive = false }
-}
+    configure<DependencyManagementExtension> {
+        imports { mavenBom(SpringBootPlugin.BOM_COORDINATES) }
+    }
 
-tasks.withType<Test> {
-	useJUnitPlatform()
-    jvmArgs("-javaagent:${mockitoAgent.asPath}")
+    val mockitoAgent = configurations.create("mockitoAgent")
+
+    dependencies {
+        "compileOnly"("org.projectlombok:lombok")
+        "annotationProcessor"("org.projectlombok:lombok")
+        "testCompileOnly"("org.projectlombok:lombok")
+        "testAnnotationProcessor"("org.projectlombok:lombok")
+        "testImplementation"("org.junit.jupiter:junit-jupiter")
+        "testImplementation"("org.assertj:assertj-core")
+        "testRuntimeOnly"("org.junit.platform:junit-platform-launcher")
+        mockitoAgent("org.mockito:mockito-core") { isTransitive = false }
+    }
+
+    tasks.withType<Test> {
+        useJUnitPlatform()
+        jvmArgs("-javaagent:${mockitoAgent.asPath}")
+    }
 }
