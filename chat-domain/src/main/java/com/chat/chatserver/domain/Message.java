@@ -1,13 +1,14 @@
 package com.chat.chatserver.domain;
 
 import java.time.Instant;
+import java.util.UUID;
 
 public record Message(
         Long roomId, // 방번호
         Long sequence, // 방안의 순번
         Long senderId, // 메시지를 보낸유저
         String content, // 메시지 내용
-        String clientMessageId, // 클라이언트 id
+        UUID clientMessageId, // 클라이언트 id
         Instant createdAt // 생성시간
 ) {
     public Message {
