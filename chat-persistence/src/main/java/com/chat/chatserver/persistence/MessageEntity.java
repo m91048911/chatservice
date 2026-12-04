@@ -1,5 +1,6 @@
 package com.chat.chatserver.persistence;
 
+import com.chat.chatserver.domain.Message;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -30,4 +31,19 @@ public class MessageEntity {
     private UUID clientMessageId;
 
     private Instant createdAt;
+
+    public static MessageEntity from(Message message) {
+        MessageEntity entity = new MessageEntity();
+        entity.roomId = message.roomId();
+        entity.sequence = message.sequence();
+        entity.senderId = message.senderId();
+        entity.content = message.content();
+        entity.clientMessageId = message.clientMessageId();
+        entity.createdAt = message.createdAt();
+        return entity;
+    }
+
+    public Message toDomain() {
+        return new Message(roomId, sequence, senderId, content, clientMessageId, createdAt);
+    }
 }

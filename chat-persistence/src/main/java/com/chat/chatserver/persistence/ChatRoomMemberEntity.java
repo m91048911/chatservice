@@ -1,5 +1,6 @@
 package com.chat.chatserver.persistence;
 
+import com.chat.chatserver.domain.ChatRoomMember;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -24,4 +25,17 @@ public class ChatRoomMemberEntity {
     private Long lastReadSeq;
 
     private Instant joinedAt;
+
+    public static ChatRoomMemberEntity from(ChatRoomMember chatRoomMember) {
+        ChatRoomMemberEntity entity = new ChatRoomMemberEntity();
+        entity.roomId = chatRoomMember.roomId();
+        entity.userId = chatRoomMember.userId();
+        entity.lastReadSeq = chatRoomMember.lastReadSeq();
+        entity.joinedAt = chatRoomMember.joinedAt();
+        return entity;
+    }
+
+    public ChatRoomMember toDomain() {
+        return new ChatRoomMember(roomId, userId, lastReadSeq, joinedAt);
+    }
 }
